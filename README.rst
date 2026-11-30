@@ -1,4 +1,5 @@
 .. SPDX-License-Identifier: GPL-2.0-or-later
+.. X-2 CV Camiel Vanderhoeven 30-Nov-2026. Document the signal-after-unlock regression.
 .. X-1 CV Camiel Vanderhoeven 23-Nov-2026. Document the final-AST cases.
 
 Open POSIX tests for OpenVMS
@@ -8,7 +9,7 @@ OpenVMS port of a selected Open POSIX Test Suite subset. This repository
 is derived from Linux Test Project.
 
 The initial subset includes 19 unchanged upstream conformance cases,
-22 supplemental regression/stress cases, an API coverage inventory, and a
+25 supplemental regression/stress cases, an API coverage inventory, and a
 native process supervisor. Unrelated Linux kernel tests and unused LTP build
 infrastructure have been removed. Upstream history and attribution are retained.
 
@@ -35,6 +36,11 @@ Examples::
     $ @RUN 1 1 4 200
     $ @BUILD 64 BOTH
     $ @RUN 100 12345 32 10000
+
+Normal runs include ``PT_COND_REWAIT``. Each waiter repeatedly waits on the
+same condition variable. Its partner releases the mutex before signalling
+and checks that the waiter acknowledges every generation. The
+OpenVMS_instructions_ include a command to run this case on its own.
 
 The native QIO/AST stress case exercises asynchronous I/O completion with
 128 persistent slots and different submitting and waiting threads. To run
