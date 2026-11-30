@@ -1,4 +1,5 @@
 .. SPDX-License-Identifier: GPL-2.0-or-later
+.. X-2 CV Camiel Vanderhoeven 30-Nov-2026. Document the signal-after-unlock regression.
 .. X-1 CV Camiel Vanderhoeven 23-Nov-2026. Document final-AST delivery cases.
 
 OpenVMS pthread test port
@@ -148,6 +149,28 @@ To invoke the supervisor directly with a custom manifest::
 Replace the device/directory. The output directory must already exist.
 Custom manifests use the same eight-column format and reference images already
 built in ``[.BUILD]``.
+
+Condition signals after mutex release
+-------------------------------------
+
+``PT_COND_REWAIT`` runs as part of ``@RUN``. To build and repeat just this
+case, run these commands from the ``OPENVMS`` directory::
+
+    $ @BUILD 64 BOTH
+    $ SEARCH/NOHEADING/OUTPUT=REWAIT.DAT CASES.DAT "PT_COND_REWAIT|"
+    $ MCR SYS$DISK:[.BUILD]PTS_RUNNER.EXE REWAIT.DAT "[.RESULTS]" 10 12345 8 2000 STOP_ON_CRASH
+
+Each pair reuses one work condition and mutex. The waiter registers for the
+next generation under the mutex and waits in a predicate loop. Its partner
+publishes that generation under the same mutex, unlocks it, then calls
+``pthread_cond_signal``. A separate condition carries acknowledgments.
+Each pair must complete all requested iterations in order. A stall is bounded
+by the runner's 300-second timeout per repetition.
+
+Eight workers form four independent pairs. For an odd count, the initial
+thread signals the last pair. A single worker therefore exercises the same
+protocol. Increasing the number of pairs increases scheduling contention;
+the test requires no particular virtual processor assignment.
 
 Disabled-AST regressions
 ------------------------
